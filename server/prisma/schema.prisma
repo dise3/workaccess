@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id          Int      @id @default(autoincrement())
+  telegramId BigInt   @unique
+  username   String?
+  firstName  String?
+  lastName   String?
+  phone      String?   // номер телефона
+  email      String?   // email
+  phoneVerified Boolean @default(false) // подтвержден ли номер
+  emailVerified Boolean @default(false) // подтвержден ли email
+  role       String   @default("user") // "customer" или "freelancer"
+  createdAt  DateTime @default(now())
+  
+  orders     Order[]  @relation("CustomerOrders")
+  bids       Bid[]
+}
+
+model Order {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  price       Float?
+  status      String   @default("open") // "open", "in_progress", "completed", "cancelled"
+  customerId  Int
+  customer    User     @relation("CustomerOrders", fields: [customerId], references: [id])
+  createdAt   DateTime @default(now())
+  
+  bids        Bid[]
+}
+
+model Bid {
+  id          Int      @id @default(autoincrement())
+  orderId     Int
+  order       Order    @relation(fields: [orderId], references: [id])
+  freelancerId Int
+  freelancer  User     @relation(fields: [freelancerId], references: [id])
+  price       Float?
+  message     String?
+  status      String   @default("pending") // "pending", "accepted", "rejected"
+  createdAt   DateTime @default(now())
+}
